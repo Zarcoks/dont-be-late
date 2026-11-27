@@ -30,7 +30,9 @@ def first_events_of_day(day):
 
 #Return user trip to go to the location
 def trip_of_event(event):
-    return event.calendar.user.trip
+    user = event.calendar.user
+    trips = Trip.objects.filter(user=user, arrival_location=event.location)
+    return trips.first()
 
 #Return the lines taken by the user for the trip
 def line_ids_of_trip(trip):
