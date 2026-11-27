@@ -81,3 +81,20 @@ class GuessLog(models.Model):
     )
     guessed_delay = models.IntegerField()
     guess_time = models.DateTimeField() # The time when the guess has been done
+    reason = models.CharField(max_length=255, blank=True)
+
+
+class Meteo(models.Model):
+    """Météo simulée gardée en cache pour ne pas la recalculer pour un même lieu."""
+    postal = models.CharField(max_length=20)     # code postal, ex : 91000
+    department = models.CharField(max_length=3)  # code département, ex : 91
+    day = models.DateField()                     # jour de la prévision
+    data = models.JSONField()                    # dictionnaire météo simulé
+    fetched_at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        indexes = [models.Index(fields=["day", "department"])]
+        verbose_name_plural = "météos"
+
+    def __str__(self):
+        return f"{self.day} - {self.postal}"
