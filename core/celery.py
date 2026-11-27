@@ -20,6 +20,10 @@ app.conf.beat_schedule = {
         'task': 'calendar_worker.sync_calendars',
         'schedule': 10, # in seconds
     },
+    "check-upcoming-trips": {
+        "task": "disruption_worker.tasks.check_upcoming_trips",
+        "schedule": 10.0, #10s test
+    },
     'check_tomorrow_weather': {
         'task': 'meteo_worker.check_tomorrow',
         'schedule': crontab(hour=20, minute=0),
