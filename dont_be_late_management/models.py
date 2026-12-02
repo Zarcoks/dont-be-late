@@ -82,6 +82,8 @@ class Trip(models.Model):
         on_delete=models.PROTECT,
         related_name="trips_to"
     )
+    duration = models.PositiveIntegerField(default=0)
+    #TODO : make the calculation of the duration automatic
 
     def __str__(self):
         return f"{self.origin_location.name} → {self.arrival_location.name}"

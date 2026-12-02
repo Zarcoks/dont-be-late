@@ -7,11 +7,11 @@
     <div class="card text-center">
         <div class="card-body py-5">
             <p class="text-body-secondary mb-1">Tomorrow, leave at</p>
-            <p class="display-3 fw-bold mb-3">{# Time (TODO) ex 7:42 #}</p>
-            <span class="badge text-bg-warning">{# Delay ex: +12 min TODO #}: {# Reason (ex RER D disrupted) #}</span>
+            <p class="display-3 fw-bold mb-3">{{ departure_time|date:"H:i" }}</p> 
+            <span class="badge text-bg-warning">{{ guess.guessed_delay }} min: {# Reason (ex RER D disrupted) #}</span>
         </div>
         <div class="card-footer text-body-secondary small">
-            {# event name #} at {# time #} AM · {# source #} → {# destination #} ({# time calculus #})
+            {{ guess.event.event_title }} at {{ guess.event.starting_time|date:"H:i" }} · {{ trip.origin_location.name }} → {{ trip.arrival_location.name }} ({{ trip.duration }} min)
         </div>
     </div>
 
