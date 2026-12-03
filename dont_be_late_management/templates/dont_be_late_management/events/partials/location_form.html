@@ -1,0 +1,65 @@
+<form hx-post="{% url 'add_location' %}"
+      hx-target="#location-panel"
+      hx-swap="outerHTML"
+      class="border rounded p-3 bg-body-tertiary row g-2">
+    {% csrf_token %}
+
+    {% if location_form.non_field_errors %}
+        <div class="col-12">
+            <div class="alert alert-danger py-2 small mb-0">
+                {{ location_form.non_field_errors }}
+            </div>
+        </div>
+    {% endif %}
+
+    <div class="col-12 col-sm-6">
+        <label class="form-label small mb-1" for="{{ location_form.name.id_for_label }}">Name</label>
+        {{ location_form.name }}
+        {% if location_form.name.errors %}
+            <div class="text-danger small">{{ location_form.name.errors|join:", " }}</div>
+        {% endif %}
+    </div>
+
+    <div class="col-12 col-sm-6">
+        <label class="form-label small mb-1" for="{{ location_form.address.id_for_label }}">Address</label>
+        {{ location_form.address }}
+        {% if location_form.address.errors %}
+            <div class="text-danger small">{{ location_form.address.errors|join:", " }}</div>
+        {% endif %}
+    </div>
+
+    <div class="col-6 col-sm-4">
+        <label class="form-label small mb-1" for="{{ location_form.postal.id_for_label }}">Postal code</label>
+        {{ location_form.postal }}
+        {% if location_form.postal.errors %}
+            <div class="text-danger small">{{ location_form.postal.errors|join:", " }}</div>
+        {% endif %}
+    </div>
+
+    <div class="col-6 col-sm-8">
+        <label class="form-label small mb-1" for="{{ location_form.city.id_for_label }}">City</label>
+        {{ location_form.city }}
+        {% if location_form.city.errors %}
+            <div class="text-danger small">{{ location_form.city.errors|join:", " }}</div>
+        {% endif %}
+    </div>
+
+    <div class="col-12 form-check ms-1 mt-1">
+        {{ location_form.is_default }}
+        <label class="form-check-label small" for="{{ location_form.is_default.id_for_label }}">
+            {{ location_form.is_default.label }}
+        </label>
+        {% if location_form.is_default.errors %}
+            <div class="text-danger small">{{ location_form.is_default.errors|join:", " }}</div>
+        {% endif %}
+    </div>
+
+    <div class="col-12 d-flex gap-2 mt-2">
+        <button type="submit" class="btn btn-primary btn-sm">Save location</button>
+        <button type="button"
+                class="btn btn-outline-secondary btn-sm"
+                onclick="document.getElementById('location-form-slot').innerHTML = ''">
+            Cancel
+        </button>
+    </div>
+</form>

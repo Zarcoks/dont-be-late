@@ -6,8 +6,12 @@ from django.utils import timezone
 from django.views import View
 
 from calendar_worker.synchroniser import synchronise_one_calendar
-from dont_be_late_management.models import Calendar, CalendarEvent
-from dont_be_late_management.pages.events.forms import CalendarForm, EventEditForm
+from dont_be_late_management.models import Calendar, CalendarEvent, Location
+from dont_be_late_management.pages.events.forms import CalendarForm, EventEditForm, LocationForm
+
+
+def get_user_locations(user):
+    return Location.objects.filter(user=user, is_deleted=False).order_by("-is_default", "name")
 
 
 @login_required
@@ -17,8 +21,16 @@ def event_dashboard(request):
         return redirect("calendar")
 
     events = calendar.events.filter(starting_time__gte=timezone.now()).order_by("starting_time")[:21]
-    return render(request, "dont_be_late_management/events/events.html", {"calendar": calendar, "events": events})
-
+    return render(
+        request,
+        "dont_be_late_management/events/events.html",
+        {
+            "calendar": calendar,
+            "events": events,
+            "locations": get_user_locations(request.user),
+            "location_form": None,
+        },
+    )
 
 class EditCalendarView(LoginRequiredMixin, View):
     def get(self, request):
@@ -81,3 +93,51 @@ class EventEdit(LoginRequiredMixin, View):
 def cancel_edit_event(request, pk):
     event = get_object_or_404(CalendarEvent, pk=pk)
     return HttpResponse("")
+
+
+@login_required
+def new_location_form(request):
+    return render(
+        request,
+        "dont_be_late_management/events/partials/location_form.html",
+        {"location_form": LocationForm()},
+    )
+
+
+@login_required
+def add_location(request):
+    form = LocationForm(request.POST, user=request.user)
+    if form.is_valid():
+        form.save()
+        return render(
+            request,
+            "dont_be_late_management/events/partials/location_panel.html",
+            {
+                "locations": get_user_locations(request.user),
+                "location_form": None,
+            },
+        )
+
+    return render(
+        request,
+        "dont_be_late_management/events/partials/location_panel.html",
+        {
+            "locations": get_user_locations(request.user),
+            "location_form": form,
+        },
+    )
+
+
+@login_required
+def delete_location(request, location_id):
+    location = get_object_or_404(Location, id=location_id, user=request.user, is_deleted=False)
+    location.is_deleted = True
+    location.save(update_fields=["is_deleted"])
+
+    return render(
+        request,
+        "dont_be_late_management/events/partials/location_panel.html",
+        {
+            "locations": get_user_locations(request.user),
+        },
+    )

@@ -1,0 +1,51 @@
+<div id="location-panel" class="card mb-4">
+    <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h6 mb-0">Locations</h2>
+            <button type="button"
+                    class="btn btn-outline-primary btn-sm"
+                    hx-get="{% url 'new_location_form' %}"
+                    hx-target="#location-form-slot"
+                    hx-swap="innerHTML">
+                New location
+            </button>
+        </div>
+
+        <div id="location-form-slot" class="mb-3">
+            {% if location_form %}
+                {% include "dont_be_late_management/events/partials/location_form.html" %}
+            {% endif %}
+        </div>
+
+        {% if locations %}
+            <ul class="list-group list-group-flush">
+                {% for loc in locations %}
+                    <li class="list-group-item px-0 d-flex justify-content-between align-items-start gap-2">
+                        <div>
+                            <div class="fw-semibold">
+                                {{ loc.name }}
+                                {% if loc.is_default %}
+                                    <span class="badge text-bg-secondary ms-1">Default</span>
+                                {% endif %}
+                            </div>
+                            <small class="text-body-secondary">
+                                {{ loc.address }}, {{ loc.postal }} {{ loc.city }}
+                            </small>
+                        </div>
+
+                        <button type="button"
+                                class="btn btn-outline-danger btn-sm"
+                                hx-post="{% url 'delete_location' loc.id %}"
+                                hx-target="#location-panel"
+                                hx-swap="outerHTML"
+                                hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+                            Delete
+                        </button>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p class="text-body-secondary small mb-0">No saved locations yet.</p>
+        {% endif %}
+    </div>
+</div>

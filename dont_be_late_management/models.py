@@ -84,6 +84,7 @@ class CalendarEvent(models.Model):
         on_delete=models.PROTECT,
         null=True
     )
+    is_location_configured_manually = models.BooleanField(default=False)
     event_title = models.CharField(max_length=500)
     raw_location = models.CharField(max_length=500, blank=True)
 
