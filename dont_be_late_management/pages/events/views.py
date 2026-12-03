@@ -20,25 +20,40 @@ def event_dashboard(request):
     return render(request, "dont_be_late_management/events/events.html", {"calendar": calendar, "events": events})
 
 
-@login_required
-def edit_calendar(request):
-    calendar = Calendar.objects.filter(user=request.user).first()
+class EditCalendarView(LoginRequiredMixin, View):
+    def get(self, request):
+        calendar = Calendar.objects.filter(user=request.user).first()
+        form = CalendarForm(instance=calendar, user=request.user)
+        return render(
+            request,
+            "dont_be_late_management/events/calendar.html",
+            {"form": form, "calendar": calendar},
+        )
 
-    if request.method == "POST":
-        form = CalendarForm(request.POST, instance=calendar)
+    def post(self, request):
+        calendar = Calendar.objects.filter(user=request.user).first()
+        previous_url = calendar.url if calendar else None
+
+        form = CalendarForm(request.POST, instance=calendar, user=request.user)
         if form.is_valid():
+            new_url = form.cleaned_data["url"]
+            url_changed = new_url != previous_url
+
             calendar = form.save(commit=False)
             calendar.user = request.user
             calendar.save()
-            # for the moment re-import the events from scratch, in case the url changed TODO use uid to not re-import each time
-            calendar.events.all().delete()
+
+            if url_changed:
+                calendar.events.all().delete()
+
             synchronise_one_calendar(calendar)
             return redirect("event_dashboard")
-    else:
-        form = CalendarForm(instance=calendar)
 
-    return render(request, "dont_be_late_management/events/calendar.html", {"form": form, "calendar": calendar})
-
+        return render(
+            request,
+            "dont_be_late_management/events/calendar.html",
+            {"form": form, "calendar": calendar},
+        )
 
 class EventEdit(LoginRequiredMixin, View):
     def get(self, request, pk):

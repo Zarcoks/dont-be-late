@@ -4,13 +4,27 @@ from dont_be_late_management.models import Calendar, CalendarEvent, Location
 
 
 class CalendarForm(forms.ModelForm):
+    default_location = forms.ModelChoiceField(
+        queryset=Location.objects.none(),
+        required=True,
+        widget=forms.Select(attrs={"class": "form-select"}),
+    )
+
     class Meta:
         model = Calendar
-        fields = ["name", "url"]
+        fields = ["name", "url", "default_location"]
         widgets = {
             "name": forms.TextInput(attrs={"class": "form-control"}),
             "url": forms.URLInput(attrs={"class": "form-control"}),
         }
+
+    def __init__(self, *args, user=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        if user is not None:
+            self.fields["default_location"].queryset = Location.objects.filter(
+                user=user,
+                is_deleted=False,
+            )
 
     def clean_url(self):
         url = self.cleaned_data["url"]
