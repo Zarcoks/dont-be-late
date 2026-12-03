@@ -145,7 +145,12 @@ def cancel_create_location(request):
 
 class NewLocation(LoginRequiredMixin, View):
     def get(self, request):
-        return render(request, 'dont_be_late_management/trips/partials/location_form.html')
+        form = LocationForm()
+        return render(
+            request,
+            "dont_be_late_management/trips/partials/location_form.html",
+            {"form": form},
+        )
 
     def post(self, request):
         form = LocationForm(request.POST)
@@ -153,9 +158,17 @@ class NewLocation(LoginRequiredMixin, View):
             location = form.save(commit=False)
             location.user = request.user
             location.save()
-            return render(request, "dont_be_late_management/trips/partials/location_created.html",
-                          {"locations": get_active_locations(request.user)})
-        return render(request, "dont_be_late_management/trips/partials/location_form.html", {"form": form})
+            return render(
+                request,
+                "dont_be_late_management/trips/partials/location_created.html",
+                {"locations": get_active_locations(request.user)},
+            )
+        return render(
+            request,
+            "dont_be_late_management/trips/partials/location_form.html",
+            {"form": form},
+        )
+
 
 @login_required
 def delete_location(request, location_id):

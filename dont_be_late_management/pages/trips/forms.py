@@ -1,11 +1,33 @@
 from django import forms
 from dont_be_late_management.models import Location, Trip, TripLine, Route, Stop
+from dont_be_late_management.pages.trips.services import geocode_address
 
 
 class LocationForm(forms.ModelForm):
-  class Meta:
-    model = Location
-    fields = ["name", "address", "postal", "city"] # TODO upgrade with fields and widgets
+    class Meta:
+        model = Location
+        fields = ["name", "address", "postal", "city"]
+
+    def clean(self):
+        cleaned_data = super().clean()
+        address = cleaned_data.get("address")
+        postal = cleaned_data.get("postal")
+        city = cleaned_data.get("city")
+
+        coords = geocode_address(address=address, postal=postal, city=city)
+        if coords is None:
+            raise forms.ValidationError("Address not found.")
+
+        cleaned_data["lattitude"], cleaned_data["longitude"] = coords
+        return cleaned_data
+
+    def save(self, commit=True):
+        instance = super().save(commit=False)
+        instance.lattitude = self.cleaned_data["lattitude"]
+        instance.longitude = self.cleaned_data["longitude"]
+        if commit:
+            instance.save()
+        return instance
 
 
 class TripForm(forms.ModelForm):
@@ -38,10 +60,6 @@ class TripSelectForm(forms.Form):
           first_trip = trips.first()
           if first_trip:
             self.fields["trip"].initial = first_trip.pk
-
-
-from django import forms
-from dont_be_late_management.models import Location, Route, Stop, TripLine
 
 
 class TripLineForm(forms.ModelForm):
