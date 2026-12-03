@@ -3,7 +3,7 @@ import logging
 from django.db import transaction
 from icalendar import Calendar as ICal
 import dont_be_late_management.utils.utils as utils
-from dont_be_late_management.models import Calendar, CalendarEvent
+from dont_be_late_management.models import Calendar, CalendarEvent, Location
 
 
 def synchronise_calendars():
@@ -35,6 +35,10 @@ def synchronise_one_calendar(calendar):
                 existing.ending_time = end
                 existing.event_title = title
                 existing.raw_location = raw_location
+
+                if not existing.is_location_configured_manually:
+                    existing.location = calendar.default_location
+
                 existing.save()
                 continue
 

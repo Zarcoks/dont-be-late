@@ -17,14 +17,17 @@ app.autodiscover_tasks()
 app.autodiscover_tasks(['calendar_worker'])
 
 app.conf.timezone = 'Europe/Paris'
-
 app.conf.beat_schedule = {
     'sync_calendars': {
         'task': 'calendar_worker.sync_calendars',
         'schedule': 10, # in seconds
     },
+    'build_trips': {
+        'task': 'trip_lookup_worker.build_trips',
+        'schedule': crontab(hour=20, minute=0),
+    },
     "worker-for-tomorrow": {
         "task": "disruption_worker.tasks.worker_for_tomorrow",
-        "schedule": crontab(hour=WORKER_FOR_TOMORROW_ACTIVATION_HOUR, minute=0), 
-    },
+        "schedule": crontab(hour=WORKER_FOR_TOMORROW_ACTIVATION_HOUR, minute=0),
+    } 
 }
