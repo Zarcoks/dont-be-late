@@ -25,13 +25,12 @@ def get_disruptions_info(journey: dict, api_key: str, navitia_base_url: str):
     return 0, ""
 
 
-def build_best_trip_for_tomorrow(user):
+def get_best_trip_for_day(user, day):
     calendar = getattr(user, "calendar", None)
     if not calendar:
         return None
 
-    tomorrow = timezone.localdate() + timedelta(days=1)
-    first_event = calendar.get_first_event_of(tomorrow)
+    first_event = calendar.get_first_event_of(day)
 
     if not first_event:
         return None
@@ -91,9 +90,9 @@ def build_best_trip_for_tomorrow(user):
         navitia_base_url=navitia_base_url,
     )
 
-    best_trip = BestTripChoice.objects.create(
+    best_trip = BestTripChoice(
         user=user,
-        target_day=tomorrow,
+        target_day=day,
         transport_duration=int(total_duration),
         disruption_duration=int(disruption_duration),
         disruption_cause=disruption_cause,
@@ -103,3 +102,22 @@ def build_best_trip_for_tomorrow(user):
     )
 
     return best_trip
+
+
+def build_or_update_trip(user, day):
+    best_trip = get_best_trip_for_day(user, day)
+    if not best_trip:
+        return
+
+    BestTripChoice.objects.update_or_create(
+        user=user,
+        target_day=day,
+        defaults={
+            "transport_duration": best_trip.transport_duration,
+            "disruption_duration": best_trip.disruption_duration,
+            "disruption_cause": best_trip.disruption_cause,
+            "advised_trip": best_trip.advised_trip,
+            "origin_location": best_trip.origin_location,
+            "arrival_location": best_trip.arrival_location,
+        },
+    )
