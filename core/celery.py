@@ -1,6 +1,10 @@
 import os
 
 from celery import Celery
+from celery.schedules import crontab
+
+#20h
+WORKER_FOR_TOMORROW_ACTIVATION_HOUR = 20
 
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'core.settings')
 
@@ -19,8 +23,8 @@ app.conf.beat_schedule = {
         'task': 'calendar_worker.sync_calendars',
         'schedule': 10, # in seconds
     },
-    "check-upcoming-trips": {
-        "task": "disruption_worker.tasks.check_upcoming_trips",
-        "schedule": 10.0, #10s test
+    "worker-for-tomorrow": {
+        "task": "disruption_worker.tasks.worker_for_tomorrow",
+        "schedule": crontab(hour=WORKER_FOR_TOMORROW_ACTIVATION_HOUR, minute=0), 
     },
 }

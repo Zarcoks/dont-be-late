@@ -4,7 +4,7 @@ from dont_be_late_management.models import CalendarEvent
 from disruption_worker.services.disruption import PARIS
 from dont_be_late_management.models import Trip, TripLine
 
-EARLIEST_EVENT_HOUR = 10
+EARLIEST_EVENT_HOUR = 7
 
 #Allows to get the event and match with the disrpution after
 def first_events_of_day(day):
