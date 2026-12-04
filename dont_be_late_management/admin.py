@@ -11,6 +11,7 @@ admin.site.register(TripLine)
 admin.site.register(GuessLog)
 admin.site.register(BestTripChoice)
 
+admin.site.register(Meteo)
 
 
 @admin.register(Route)

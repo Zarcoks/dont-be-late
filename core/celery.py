@@ -14,7 +14,7 @@ app = Celery('dont_be_late')
 app.config_from_object('django.conf:settings', namespace='CELERY')
 
 app.autodiscover_tasks()
-app.autodiscover_tasks(['calendar_worker'])
+app.autodiscover_tasks(['calendar_worker', 'meteo_worker'])
 
 app.conf.timezone = 'Europe/Paris'
 app.conf.beat_schedule = {
