@@ -1,0 +1,65 @@
+services:
+ db:
+   image: postgres:17
+   environment:
+     POSTGRES_DB: ${DATABASE_NAME}
+     POSTGRES_USER: ${DATABASE_USERNAME}
+     POSTGRES_PASSWORD: ${DATABASE_PASSWORD}
+   ports:
+     - "5432:5432"
+   volumes:
+     - ./volumes/postgres:/var/lib/postgresql/data
+   env_file:
+     - .env
+   restart: unless-stopped
+
+ redis:
+   image: redis:7-alpine
+   restart: unless-stopped
+
+ django-web:
+   build: .
+   command: ["sh", "entrypoint.sh"]
+   user: "1000:1000"
+   depends_on:
+     - db
+   environment:
+     DATABASE_HOST: db
+     REDIS_URL: redis://redis:6379/0
+   env_file:
+     - .env
+   volumes:
+     - ./volumes/media:/app/media
+     - ./volumes/static:/app/staticfiles
+   expose:
+     - 8000
+   restart: unless-stopped
+
+ celery:
+   build: .
+   entrypoint: [ ]
+   command: [ "celery", "-A", "core", "worker", "-B", "-l", "INFO" ]
+   user: "1000:1000"
+   env_file: .env
+   environment:
+     DATABASE_HOST: db
+     REDIS_URL: redis://redis:6379/0
+   volumes:
+     - ./volumes/media:/app/media
+   depends_on:
+     - db
+     - redis
+   restart: unless-stopped
+
+ caddy:
+   image: caddy:2-alpine
+   env_file: .env
+   ports:
+     - "80:80"
+   volumes:
+     - ./Caddyfile:/etc/caddy/Caddyfile
+     - ./volumes/static:/srv/static:ro
+     - ./volumes/media:/srv/media:ro
+   depends_on:
+     - django-web
+   restart: unless-stopped

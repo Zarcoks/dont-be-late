@@ -14,6 +14,7 @@ app.autodiscover_tasks()
 app.autodiscover_tasks(['calendar_worker'])
 
 app.conf.timezone = 'Europe/Paris'
+app.conf.beat_schedule_filename = os.environ.get('CELERYBEAT_SCHEDULE', '/tmp/celerybeat-schedule')
 app.conf.beat_schedule = {
     'sync_calendars': {
         'task': 'calendar_worker.sync_calendars',
@@ -22,9 +23,5 @@ app.conf.beat_schedule = {
     'build_trips': {
         'task': 'trip_lookup_worker.build_trips',
         'schedule': crontab(hour=20, minute=0),
-    },
-    "check-upcoming-trips": {
-        "task": "disruption_worker.tasks.check_upcoming_trips",
-        "schedule": 10.0, #10s test
     },
 }
