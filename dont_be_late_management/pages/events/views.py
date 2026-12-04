@@ -17,10 +17,9 @@ def get_user_locations(user):
 @login_required
 def event_dashboard(request):
     calendar = Calendar.objects.filter(user=request.user).first()
-    if calendar is None:
-        return redirect("calendar")
-
-    events = calendar.events.filter(starting_time__gte=timezone.now()).order_by("starting_time")[:21]
+    events = None
+    if calendar:
+        events = calendar.events.filter(starting_time__gte=timezone.now()).order_by("starting_time")[:21]
     return render(
         request,
         "dont_be_late_management/events/events.html",

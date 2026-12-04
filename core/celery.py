@@ -18,14 +18,14 @@ app.conf.beat_schedule_filename = os.environ.get('CELERYBEAT_SCHEDULE', '/tmp/ce
 app.conf.beat_schedule = {
     'sync_calendars': {
         'task': 'calendar_worker.sync_calendars',
-        'schedule': 10, # in seconds
+        'schedule': 3600, # in seconds
     },
     'build_trips': {
         'task': 'trip_lookup_worker.build_trips',
         'schedule': crontab(hour=20, minute=0),
     },
-    'check_tomorrow_weather': {
-        'task': 'meteo_worker.check_tomorrow',
-        'schedule': crontab(hour=20, minute=0),
-    },
+    # 'check_tomorrow_weather': {
+    #     'task': 'meteo_worker.check_tomorrow',
+    #     'schedule': crontab(hour=20, minute=0),
+    # }, # TODO waiting to be functionnal
 }

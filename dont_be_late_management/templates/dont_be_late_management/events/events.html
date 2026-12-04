@@ -7,39 +7,46 @@
 
     <div class="card mb-4">
         <div class="card-body d-flex justify-content-between align-items-center">
-            <div class="fw-semibold">{{ calendar.name }}</div>
-            <a class="btn btn-outline-secondary btn-sm" href="{% url 'calendar' %}">Edit</a>
+            {% if calendar %}
+                <div class="fw-semibold">{{ calendar.name }}</div>
+                <a class="btn btn-outline-secondary btn-sm" href="{% url 'calendar' %}">Edit</a>
+            {% else %}
+                <div class="text-body-secondary">No calendar yet</div>
+                <a class="btn btn-outline-primary btn-sm" href="{% url 'calendar' %}">Set up</a>
+            {% endif %}
         </div>
     </div>
 
     {% include "dont_be_late_management/events/partials/location_panel.html" %}
 
-    {% for event in events %}
-        {% ifchanged event.starting_time|date:"Y-m-d" %}
-            <h2 class="h6 text-body-secondary mt-4">{{ event.starting_time|date:"l j F" }}</h2>
-        {% endifchanged %}
+    {% if calendar %}
+        {% for event in events %}
+            {% ifchanged event.starting_time|date:"Y-m-d" %}
+                <h2 class="h6 text-body-secondary mt-4">{{ event.starting_time|date:"l j F" }}</h2>
+            {% endifchanged %}
 
-        <div id="event-item-{{ event.id }}" class="bg-body border rounded p-2 mb-2">
-            <div class="d-flex justify-content-between align-items-center">
-                <div>
-                    <div>{{ event.starting_time|time:"H:i" }} to {{ event.ending_time|time:"H:i" }} - {{ event.event_title }}</div>
-                    {% if event.location %}
-                        <small class="text-body-secondary">{{ event.location }}</small>
-                    {% endif %}
+            <div id="event-item-{{ event.id }}" class="bg-body border rounded p-2 mb-2">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div>{{ event.starting_time|time:"H:i" }} to {{ event.ending_time|time:"H:i" }} - {{ event.event_title }}</div>
+                        {% if event.location %}
+                            <small class="text-body-secondary">{{ event.location }}</small>
+                        {% endif %}
+                    </div>
+                    <button class="btn btn-outline-secondary btn-sm"
+                            hx-get="{% url 'edit_event' event.id %}"
+                            hx-target="#event-form-container-{{ event.id }}"
+                            hx-swap="innerHTML">
+                        Edit
+                    </button>
                 </div>
-                <button class="btn btn-outline-secondary btn-sm"
-                        hx-get="{% url 'edit_event' event.id %}"
-                        hx-target="#event-form-container-{{ event.id }}"
-                        hx-swap="innerHTML">
-                    Edit
-                </button>
-            </div>
 
-            <div id="event-form-container-{{ event.id }}"></div>
-        </div>
-    {% empty %}
-        <p class="text-body-secondary mt-4">No upcoming events.</p>
-    {% endfor %}
+                <div id="event-form-container-{{ event.id }}"></div>
+            </div>
+        {% empty %}
+            <p class="text-body-secondary mt-4">No upcoming events.</p>
+        {% endfor %}
+    {% endif %}
 
 </main>
 {% endblock %}
