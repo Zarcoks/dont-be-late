@@ -4,7 +4,9 @@ import requests
 from django.utils import timezone
 
 from dont_be_late_management.models import BestTripChoice, Location
-
+from disruption_worker.services.idfm import fetch_disruptions
+from disruption_worker.services.disruption import parse_disruptions, _parse_datetime_field
+from disruption_worker.services.delay import estimate_delay_per_event
 
 def format_advised_trip(journey: dict) -> str:
     # This is used to convert the route and stops into a string recap
@@ -21,8 +23,45 @@ def format_advised_trip(journey: dict) -> str:
 
 
 def get_disruptions_info(journey: dict, api_key: str, navitia_base_url: str):
-    # TODO
-    return 0, ""
+    data = fetch_disruptions()
+    disruptions = parse_disruptions(data)
+
+    total_delay = 0
+    titles = []
+
+    for section in journey.get("sections", []) :
+        
+        #because we don't calculate for walking type
+        if section.get("type") != "public_transport":
+            continue
+
+        line_id = None
+
+        for link in section.get("links", []):
+            if link.get("type") == "line":
+                line_id = link.get("id")
+
+        if line_id is None:
+            continue
+
+        start = _parse_datetime_field(section["departure_date_time"])
+        end = _parse_datetime_field(section["arrival_date_time"])
+        
+        disruptions_of_section = []
+        for disruption in disruptions:
+            if line_id in disruption.line_ids:
+                if disruption.is_active_during_user_trip(start, end):
+                    disruptions_of_section.append(disruption)
+
+                    if disruption.title not in titles:
+                        titles.append(disruption.title)
+        
+        delay = estimate_delay_per_event(disruptions_of_section)
+        total_delay = total_delay + delay
+
+    cause = " | ".join(titles)
+
+    return total_delay, cause
 
 
 def get_best_trip_for_day(user, day):
