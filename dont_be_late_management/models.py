@@ -1,4 +1,6 @@
 # models.py
+from datetime import timedelta, datetime, time
+
 from django.utils import timezone
 from django.contrib.auth.models import User
 from django.db import models
@@ -32,7 +34,10 @@ class Location(models.Model):
     address = models.CharField(max_length=500)
     city = models.CharField(max_length=100)
     postal = models.CharField(max_length=20)
+    lattitude = models.FloatField()
+    longitude = models.FloatField()
     is_deleted = models.BooleanField(default=False)
+    is_default = models.BooleanField(default=False) # considered as Home ?
 
     def __str__(self):
         return "[" + self.user.username + "] " + self.name
@@ -47,6 +52,22 @@ class Calendar(models.Model):
 
     def __str__(self):
         return self.name
+
+    # Returns None if no event tomorrow, date should be timezone.locatime
+    def get_first_event_of(self, date):
+        start = datetime.combine(date, time(0, 0, 0))
+        start = timezone.make_aware(start)
+
+        end = start + timedelta(days=1)
+
+        events = self.events.filter(
+            starting_time__gte=start,
+            starting_time__lt=end
+        )
+
+        events_tries = events.order_by("starting_time")
+
+        return events_tries.first()
 
 
 class CalendarEvent(models.Model):
@@ -63,6 +84,7 @@ class CalendarEvent(models.Model):
         on_delete=models.PROTECT,
         null=True
     )
+    is_location_configured_manually = models.BooleanField(default=False)
     event_title = models.CharField(max_length=500)
     raw_location = models.CharField(max_length=500, blank=True)
 
@@ -70,8 +92,28 @@ class CalendarEvent(models.Model):
         constraints = [models.UniqueConstraint(fields=["calendar", "uid"], name="unique_event_per_calendar")]
 
 
+class BestTripChoice(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="best_trips",)
+    target_day = models.DateField()
+    transport_duration = models.PositiveIntegerField(default=0)
+    disruption_duration = models.PositiveIntegerField(default=0)
+    disruption_cause = models.CharField(max_length=255, blank=True, default="")
+    advised_trip = models.CharField(max_length=500) # May be replaced by data model to open more possibilites ("RER A (Nanterre-pref --> Gare de lyon)...")
+
+    origin_location = models.ForeignKey(
+        Location,
+        on_delete=models.PROTECT,
+        related_name="best_trips_from",
+    )
+    arrival_location = models.ForeignKey(
+        Location,
+        on_delete=models.PROTECT,
+        related_name="best_trips_to"
+    )
+
+
 class Trip(models.Model):
-    user = models.ForeignKey(to=User, on_delete=models.CASCADE, related_name="trip")
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="trips", )
     origin_location = models.ForeignKey(
         Location,
         on_delete=models.PROTECT,
@@ -82,9 +124,12 @@ class Trip(models.Model):
         on_delete=models.PROTECT,
         related_name="trips_to"
     )
+    duration = models.PositiveIntegerField(default=0)
+    #TODO : make the calculation of the duration automatic
 
     def __str__(self):
         return f"{self.origin_location.name} → {self.arrival_location.name}"
+
 
 class TripLine(models.Model):
     trip = models.ForeignKey(

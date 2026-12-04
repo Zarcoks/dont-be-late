@@ -12,6 +12,8 @@
         </div>
     </div>
 
+    {% include "dont_be_late_management/events/partials/location_panel.html" %}
+
     {% for event in events %}
         {% ifchanged event.starting_time|date:"Y-m-d" %}
             <h2 class="h6 text-body-secondary mt-4">{{ event.starting_time|date:"l j F" }}</h2>

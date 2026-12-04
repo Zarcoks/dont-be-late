@@ -114,3 +114,8 @@ Les début du worker me semble fonctionnel. Il reste à check les perturbations 
 Remarque (à confirmer avec Victor): Pour l'instant notre modèle fait que le trajet est relié à l'utilisateur et non à un événement ce qui peut limiter l
 
 Pour la suite du worker, l'idée est de récuperer les lignes dans le trajet de user. Ensuite on récupère toutes les perturbations. On regarde parmi les perturbations s'il y en a qui touchent les lignes du trajet et on récupère uniquement ces perturbations. On vérifie au préalable si elles touchent bien les lignes au moment du départ (ex : des travaux peuvent être relevés mais prévus que la semaine pro). 
+
+### 02/12/2026
+**Deraina :**
+La fonction pour calculer l'heure du départ est fonctionnelle et visible sur admin (test à partir du mock). Il faudra juste que je me penche sur la récupération du vrai délai dans le prochain commit à partir du regex
+J'ai rajouté le champ duration temporairement dans le model Trip (qui sera à remplacer par BestChoiceTrip d'après nos échanegs avec Victor) pour pouvoir avoir un affichage de l'horaire de départ estimé de l'utilisateur en fonction de son temps de trajet et du délai estimé
