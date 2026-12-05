@@ -4,23 +4,73 @@
 
 {% block content %}
 <main class="container py-5" style="max-width: 540px">
-    <div class="card text-center">
-        <div class="card-body py-5">
-            <p class="text-body-secondary mb-1">Tomorrow, leave at</p>
-            <p class="display-3 fw-bold mb-3">{{ departure_time|date:"H:i" }}</p> 
-            <span class="badge text-bg-warning">{{ guess.guessed_delay }} min: {# Reason (ex RER D disrupted) #}</span>
-        </div>
-        <div class="card-footer text-body-secondary small">
-            {{ guess.event.event_title }} at {{ guess.event.starting_time|date:"H:i" }} · {{ trip.origin_location.name }} → {{ trip.arrival_location.name }} ({{ trip.duration }} min)
-        </div>
-    </div>
+    {% if best_trip and departure_time %}
+        <div class="card shadow-sm text-center">
+            <div class="card-body py-5 px-4">
+                <p class="text-body-secondary text-uppercase small fw-semibold mb-1">
+                    Tomorrow, leave at
+                </p>
 
-{#    TODO This would be if there is no event tomorrow:#}
-{#    <div class="card text-center mt-4">#}
-{#        <div class="card-body py-5">#}
-{#            <p class="h4 mb-2">Nothing tomorrow.</p>#}
-{#            <p class="text-body-secondary mb-0">Sleep in, you've earned it 😴</p>#}
-{#        </div>#}
-{#    </div>#}
+                <p class="display-2 fw-bold mb-3">
+                    {{ departure_time|date:"H:i" }}
+                </p>
+
+                {% if best_trip.disruption_duration > 0 %}
+                    <div class="mb-4">
+                        <span class="badge text-bg-warning px-3 py-2">
+                            +{{ best_trip.disruption_minutes }} min delay
+                        </span>
+                        {% if best_trip.disruption_cause %}
+                            <p class="small text-warning-emphasis mt-2 mb-0">
+                                {{ best_trip.disruption_cause }}
+                            </p>
+                        {% endif %}
+                    </div>
+                {% else %}
+                    <div class="mb-4">
+                        <span class="badge text-bg-success-subtle text-success-emphasis px-3 py-2">
+                            Traffic looks normal
+                        </span>
+                    </div>
+                {% endif %}
+
+                <div class="bg-body-tertiary rounded-3 p-3 text-start mb-3">
+                    <div class="small text-body-secondary mb-2">Advised route</div>
+                    {% if best_trip.trip_steps %}
+                        <ul class="list-unstyled mb-0">
+                            {% for step in best_trip.trip_steps %}
+                                <li class="py-1 {% if not forloop.last %}border-bottom border-secondary-subtle{% endif %}">
+                                    {{ step }}
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <div class="fw-medium">{{ best_trip.advised_trip }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="small text-body-secondary text-start px-1">
+                    trip duration = {{ best_trip.transport_minutes }} min
+                    + disruptions = {{ best_trip.disruption_minutes }} min
+                    gives <strong>{{ best_trip.total_formatted_hm }}</strong> of total duration
+                </div>
+            </div>
+        </div>
+
+    {% elif event %}
+        <div class="card text-center py-5 px-4">
+            <div class="card-body">
+                <p class="text-body-secondary mb-2">No route found for tomorrow</p>
+            </div>
+        </div>
+
+    {% else %}
+        <div class="card text-center py-5 px-4">
+            <div class="card-body">
+                <p class="h5 mb-2">Nothing scheduled for tomorrow</p>
+                <p class="text-body-secondary small mb-0">Enjoy your free time!</p>
+            </div>
+        </div>
+    {% endif %}
 </main>
 {% endblock %}

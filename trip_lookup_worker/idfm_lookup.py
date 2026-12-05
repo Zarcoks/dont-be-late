@@ -123,11 +123,12 @@ def get_best_trip_for_day(user, day):
 
     durations = best_journey.get("durations", {})
     total_duration = best_journey.get("duration") or durations.get("total", 0)
-    disruption_duration, disruption_cause = get_disruptions_info(
-        journey=best_journey,
-        api_key=api_key,
-        navitia_base_url=navitia_base_url,
-    )
+    disruption_duration, disruption_cause = 0, ""
+    # disruption_duration, disruption_cause = get_disruptions_info(
+    #     journey=best_journey,
+    #     api_key=api_key,
+    #     navitia_base_url=navitia_base_url,
+    # ) # TODO waiting to be functional
 
     best_trip = BestTripChoice(
         user=user,

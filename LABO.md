@@ -119,3 +119,10 @@ Pour la suite du worker, l'idée est de récuperer les lignes dans le trajet de 
 **Deraina :**
 La fonction pour calculer l'heure du départ est fonctionnelle et visible sur admin (test à partir du mock). Il faudra juste que je me penche sur la récupération du vrai délai dans le prochain commit à partir du regex
 J'ai rajouté le champ duration temporairement dans le model Trip (qui sera à remplacer par BestChoiceTrip d'après nos échanegs avec Victor) pour pouvoir avoir un affichage de l'horaire de départ estimé de l'utilisateur en fonction de son temps de trajet et du délai estimé
+
+### Séance du 5/12/2026
+**Victor :**
+- Mise en marche du default location du formulaire, avec fonctionnalité qui retient quand on modifie un event à la main, et met à jour les locations des events si la default location change
+- BestTripAdvice, qui va chercher dans l'API idfm les données du meilleur trajet et les rend exploitable en python via le modele
+- Cablage de bestTripAdvice sur la page d'accueil
+- Migration vers postgres + docker compose 

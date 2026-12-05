@@ -111,6 +111,41 @@ class BestTripChoice(models.Model):
         related_name="best_trips_to"
     )
 
+    @property
+    def total_seconds(self):
+        return self.transport_duration + self.disruption_duration
+
+    @property
+    def transport_minutes(self):
+        return round(self.transport_duration / 60)
+
+    @property
+    def disruption_minutes(self):
+        return round(self.disruption_duration / 60)
+
+    @property
+    def total_minutes(self):
+        return round(self.total_seconds / 60)
+
+    @property
+    # This format the time in hour and minutes
+    def total_formatted_hm(self):
+        hours, remainder = divmod(self.total_seconds, 3600)
+        minutes = round(remainder / 60)
+        if minutes == 60:
+            hours += 1
+            minutes = 0
+        if hours > 0:
+            return f"{hours:02d}h{minutes:02d}"
+        return f"{minutes}min"
+
+    @property
+    # This format the advised trip into a table (one line per correspondance)
+    def trip_steps(self):
+        if not self.advised_trip:
+            return []
+        return [step.strip() for step in self.advised_trip.split("|") if step.strip()]
+
 
 class Trip(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="trips", )

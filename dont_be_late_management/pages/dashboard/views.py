@@ -1,8 +1,7 @@
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render
 from django.utils import timezone
-from disruption_worker.services.planning import trip_of_event
-from dont_be_late_management.models import GuessLog
+from dont_be_late_management.models import BestTripChoice
 from datetime import timedelta
 from dont_be_late_management.models import Calendar, CalendarEvent
 
@@ -10,23 +9,31 @@ from dont_be_late_management.models import Calendar, CalendarEvent
 def index(request):
     tomorrow = timezone.localdate() + timedelta(days=1)
 
-    # latest guess for tomorrow
+    best_trip = (
+        BestTripChoice.objects
+        .filter(user=request.user, target_day=tomorrow)
+        .select_related("origin_location", "arrival_location")
+        .last()
+    )
+
     calendar = Calendar.objects.filter(user=request.user).first()
-    event = CalendarEvent.objects.filter(calendar=calendar, starting_time__date=tomorrow).order_by("starting_time").first()
-    guess = GuessLog.objects.filter(event=event).order_by("guess_time").last()
+    event = None
+    if calendar:
+        event = (
+            CalendarEvent.objects
+            .filter(calendar=calendar, starting_time__date=tomorrow)
+            .order_by("starting_time")
+            .first()
+        )
 
-    trip = None
     departure_time = None
-    
-    if guess:
-        trip = trip_of_event(event)
+    if best_trip and event:
+        total_seconds = best_trip.transport_duration + best_trip.disruption_duration
+        departure_time = event.starting_time - timedelta(seconds=total_seconds)
 
-    if trip:
-        total = trip.duration + guess.guessed_delay
-        departure_time = event.starting_time - timedelta(minutes=total)
-
-    return render(request, 'dont_be_late_management/index.html', {
-        "guess": guess,
-        "trip": trip,
+    return render(request, "dont_be_late_management/index.html", {
+        "best_trip": best_trip,
+        "event": event,
         "departure_time": departure_time,
+        "tomorrow": tomorrow,
     })
