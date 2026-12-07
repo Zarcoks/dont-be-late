@@ -4,7 +4,7 @@ import requests
 
 URL_API = "https://api.open-meteo.com/v1/meteofrance"
 
-department_coordinates = {
+DEPARTMENT_COORDINATES = {
     "75": (48.86, 2.35),   # Paris
     "77": (48.54, 2.66),   # Melun
     "78": (48.80, 2.13),   # Versailles
@@ -15,14 +15,24 @@ department_coordinates = {
     "95": (49.04, 2.06),   # Cergy
 }
 
+#Only weather that can make cause disruptions
+def get_weather_label(weather_code):
+    if weather_code in (45, 48):
+        return "Fog"
+    if weather_code in (65, 82):
+        return "Heavy rain"
+    if weather_code in (71, 73, 75, 77, 85, 86):
+        return "Snow"
+    if weather_code in (95, 96, 99):
+        return "Storm"
+    if temperature > 35:
+        return "Heatwave"
+    return "Normal"
 
 # hour-by-hour forecasts for 2 days (nothing if erreur)
-def fetch_forecast(postal_code):
-    department = postal_code[:2]
-    if department in department_coordinates:
-        position = department_coordinates[department]
-    else:
-        position = department_coordinates["75"]
+def fetch_forecast(department):
+    
+    position = DEPARTMENT_COORDINATES.get(department)
 
     latitude, longitude = position
 
@@ -43,6 +53,28 @@ def fetch_forecast(postal_code):
         return response.json()
 
     return None
+
+#Return everything for every hour of the day
+def parse_day_forecasts(raw_data):
+    hourly = raw_data["hourly"]
+    forecasts = []
+
+    for hour in range(len(hourly["time"])):
+        temperature = hourly["temperature_2m"][hour]
+        weather_code = hourly["weather_code"][hour]
+
+        forecasts.append({
+            "hour": hour,
+            "weather_code": weather_code,
+            "label": get_weather_label(weather_code, temperature),
+            "temperature": temperature,
+            "humidity": hourly["relative_humidity_2m"][hour],
+            "precipitation": hourly["precipitation"][hour],
+            "snowfall": hourly["snowfall"][hour],
+            "wind_gusts": hourly["wind_gusts_10m"][hour],
+        })
+
+    return forecasts
 
 # weather during this hour
 def extract_weather(forecast, hour):
