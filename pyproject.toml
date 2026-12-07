@@ -8,7 +8,7 @@ authors = [
     { name = "Deraina Adriambala", email = "deraina-ny-avo.adriambala@telecom-sudparis.eu" },
     { name = "Laabid El Bagari Basma", email = "basma.laabid-el-bagari@telecom-sudparis.eu" }
 ]
-requires-python = ">=3.14"
+requires-python = ">=3.13"
 dependencies = [
     "celery>=5.6.3",
     "django>=6.1.1",
@@ -21,4 +21,8 @@ dependencies = [
     "icalendar>=7.3.0",
     "recurring-ical-events>=3.8.2",
     "requests>=2.34.2",
+    "geopy>=2.5.0",
+    "dotenv>=0.9.9",
+    "psycopg2-binary>=2.9.10",
+    "gunicorn>=23.0.0",
 ]
