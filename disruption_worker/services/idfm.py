@@ -1,4 +1,5 @@
 import requests
+import os
 from django.conf import settings
 
 DISRUPTIONS_PATH = "/disruptions_bulk/disruptions/v2" 
@@ -10,14 +11,13 @@ class IdfmError(Exception):
 #API which converts idfm response to JSON
 def fetch_disruptions():
     
-    if not settings.IDFM_API_KEY:
-        raise IdfmError("API key error not set")
-
-    url = settings.IDFM_BASE_URL + DISRUPTIONS_PATH
+    api_key = os.getenv("IDFM_API_KEY")
+    base_url =    base_url = (os.getenv("IDFM_DISRUPTIONS_BASE_URL") or os.getenv("IDFM_BASE_URL") or "").rstrip("/")
+    url = base_url + DISRUPTIONS_PATH
     
     response = requests.get(
         url,
-        headers={"apikey": settings.IDFM_API_KEY, "Accept": "application/json"},
+        headers={"apikey": api_key, "Accept": "application/json"},
         timeout=TIMEOUT_SECONDS,
     )
 

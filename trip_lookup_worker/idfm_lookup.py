@@ -22,7 +22,7 @@ def format_advised_trip(journey: dict) -> str:
     return " | ".join(steps) if steps else "Walking trip"
 
 
-def get_disruptions_info(journey: dict, api_key: str, navitia_base_url: str):
+def get_disruptions_info(journey: dict):
     data = fetch_disruptions()
     disruptions = parse_disruptions(data)
 
@@ -61,7 +61,7 @@ def get_disruptions_info(journey: dict, api_key: str, navitia_base_url: str):
 
     cause = " | ".join(titles)
 
-    return total_delay, cause
+    return total_delay * 60, cause
 
 
 def get_best_trip_for_day(user, day):
@@ -123,12 +123,10 @@ def get_best_trip_for_day(user, day):
 
     durations = best_journey.get("durations", {})
     total_duration = best_journey.get("duration") or durations.get("total", 0)
-    disruption_duration, disruption_cause = 0, ""
-    # disruption_duration, disruption_cause = get_disruptions_info(
-    #     journey=best_journey,
-    #     api_key=api_key,
-    #     navitia_base_url=navitia_base_url,
-    # ) # TODO waiting to be functional
+
+    disruption_duration, disruption_cause = get_disruptions_info(
+        journey=best_journey,
+    )
 
     best_trip = BestTripChoice(
         user=user,
