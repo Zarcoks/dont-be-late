@@ -188,16 +188,25 @@ class GuessLog(models.Model):
 
 
 class Meteo(models.Model):
-    """Météo simulée gardée en cache pour ne pas la recalculer pour un même lieu."""
-    postal = models.CharField(max_length=20)     # code postal, ex : 91000
-    department = models.CharField(max_length=3)  # code département, ex : 91
-    day = models.DateField()                     # jour de la prévision
-    data = models.JSONField()                    # dictionnaire météo simulé
-    fetched_at = models.DateTimeField(default=timezone.now)
+    department = models.CharField(max_length=3)  
+    day = models.DateField()                     
+    hour = models.IntegerField(default=0)
+    label = models.CharField(max_length=100, default="")
+    weather_code = models.IntegerField(default=0)
+    temperature = models.FloatField(default=0.0)
+    humidity = models.FloatField(default=0.0)
+    precipitation = models.FloatField(default=0.0)
+    snowfall = models.FloatField(default=0.0)
+    wind_gusts = models.FloatField(default=0.0)
 
     class Meta:
-        indexes = [models.Index(fields=["day", "department"])]
-        verbose_name_plural = "météos"
+        indexes = [models.Index(fields=["day", "department", "hour"])]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["department", "day", "hour"],
+                name="unique_meteo_per_department_day_hour",
+            )
+        ]
 
     def __str__(self):
-        return f"{self.day} - {self.postal}"
+        return f"{self.day} {self.hour:02d}h - dept {self.department} ({self.label})"

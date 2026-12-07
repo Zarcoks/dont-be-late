@@ -126,3 +126,8 @@ J'ai rajouté le champ duration temporairement dans le model Trip (qui sera à r
 - BestTripAdvice, qui va chercher dans l'API idfm les données du meilleur trajet et les rend exploitable en python via le modele
 - Cablage de bestTripAdvice sur la page d'accueil
 - Migration vers postgres + docker compose 
+
+### 07/12/2026
+**Deraina :**
+-cablage disruption
+-correction de meteo pour que ce soit exploitable avec l'ORM

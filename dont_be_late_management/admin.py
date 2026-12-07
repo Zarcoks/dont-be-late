@@ -11,8 +11,6 @@ admin.site.register(TripLine)
 admin.site.register(GuessLog)
 admin.site.register(BestTripChoice)
 
-admin.site.register(Meteo)
-
 
 @admin.register(Route)
 class RouteAdmin(admin.ModelAdmin):
@@ -30,3 +28,8 @@ class StopAdmin(admin.ModelAdmin):
     @admin.display(description="Lignes")
     def routes_list(self, obj):
         return ", ".join(obj.routes.values_list("display_name", flat=True))
+
+@admin.register(Meteo)
+class MeteoAdmin(admin.ModelAdmin):
+    list_display = ("day", "hour", "department", "label", "temperature", "precipitation", "wind_gusts")
+    list_filter = ("department", "day", "label")
