@@ -31,7 +31,6 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'dont_be_late_management',
-    'disruption_worker',
 ]
 
 MIDDLEWARE = [
