@@ -1,8 +1,9 @@
+# lets Celery run check_tomorrow every evening
+
 from celery import shared_task
 
-from .checker import verifier_demain
-
+from meteo_worker.weather_checker import check_tomorrow
 
 @shared_task(name="meteo_worker.check_tomorrow")
-def tache_meteo():
-    return verifier_demain()
+def check_tomorrow_task():
+    return check_tomorrow()
