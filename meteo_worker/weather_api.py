@@ -16,7 +16,7 @@ DEPARTMENT_COORDINATES = {
 }
 
 #Only weather that can make cause disruptions
-def get_weather_label(weather_code):
+def get_weather_label(weather_code, temperature=0):
     if weather_code in (45, 48):
         return "Fog"
     if weather_code in (65, 82):
@@ -30,18 +30,21 @@ def get_weather_label(weather_code):
     return "Normal"
 
 # hour-by-hour forecasts for 2 days (nothing if erreur)
-def fetch_forecast(department):
-    
+def fetch_forecast(department, target_day):
     position = DEPARTMENT_COORDINATES.get(department)
+    if position is None:
+        return None
 
     latitude, longitude = position
+    day_str = target_day.strftime("%Y-%m-%d")
 
     params = {
         "latitude": latitude,
         "longitude": longitude,
         "hourly": "temperature_2m,relative_humidity_2m,precipitation,snowfall,wind_gusts_10m,weather_code",
         "timezone": "Europe/Paris",
-        "forecast_days": 2,
+        "start_date": day_str,
+        "end_date": day_str,
     }
 
     try:
