@@ -22,10 +22,12 @@
                 <div class="nav nav-pills">
                     <a class="nav-link {% if request.path == index %}active{% endif %}" href="{{ index }}">Home</a>
                     <a class="nav-link {% if request.path == event_url %}active{% endif %}" href="{{ event_url }}">Events</a>
-                    <a class="nav-link text-body-secondary" href="{% url 'logout' %}">Log out</a>
+                    <form method="post" action="{% url 'logout' %}">
+                        {% csrf_token %}
+                        <button type="submit" class="nav-link text-body-secondary">Log out</button>
+                    </form>
                 </div>
             {% endif %}
-{#            else it should automatically display the login page #}
         </div>
     </nav>
 

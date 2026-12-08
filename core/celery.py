@@ -17,14 +17,14 @@ app.conf.timezone = 'Europe/Paris'
 app.conf.beat_schedule = {
     'sync_calendars': {
         'task': 'calendar_worker.sync_calendars',
-        'schedule': 10, # in seconds
+        'schedule': 300, # in seconds
     },
     'build_trips': {
         'task': 'trip_lookup_worker.build_trips',
-        'schedule': crontab(hour=20, minute=0),
+        'schedule': crontab(hour=0, minute=1),
     },
     'check_tomorrow_weather': {
         'task': 'meteo_worker.check_tomorrow',
-        'schedule': crontab(hour=20, minute=0),
+        'schedule': crontab(hour=0, minute=1),
     }, 
 }

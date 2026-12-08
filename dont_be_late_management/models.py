@@ -1,32 +1,8 @@
 # models.py
 from datetime import timedelta, datetime, time
-
 from django.utils import timezone
 from django.contrib.auth.models import User
 from django.db import models
-
-
-# Imported RATP data for stops
-class Stop(models.Model):
-    stop_id = models.CharField(max_length=100, unique=True)
-    name = models.CharField(max_length=255)
-    routes = models.ManyToManyField("Route", related_name="stops", blank=True)
-
-    def __str__(self):
-        return self.name
-
-
-# Imported RATP data for lines
-class Route(models.Model):
-  route_id = models.CharField(max_length=100, unique=True) # ex: IDFM:C01742
-  display_name = models.CharField(max_length=500)
-  short_name = models.CharField(max_length=50) # ex: "A", "1"
-  long_name = models.CharField(max_length=255)  # ex: "Cergy-le-Haut <> Marne-la-Vallée"
-  route_type = models.IntegerField()  # 0 = tram, 1 = metro, 2 = RER, 3 = bus
-
-  def __str__(self):
-      return self.display_name
-
 
 class Location(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="locations",)
@@ -145,36 +121,6 @@ class BestTripChoice(models.Model):
         if not self.advised_trip:
             return []
         return [step.strip() for step in self.advised_trip.split("|") if step.strip()]
-
-
-class Trip(models.Model):
-    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="trips", )
-    origin_location = models.ForeignKey(
-        Location,
-        on_delete=models.PROTECT,
-        related_name="trips_from",
-    )
-    arrival_location = models.ForeignKey(
-        Location,
-        on_delete=models.PROTECT,
-        related_name="trips_to"
-    )
-    duration = models.PositiveIntegerField(default=0)
-    #TODO : make the calculation of the duration automatic
-
-    def __str__(self):
-        return f"{self.origin_location.name} → {self.arrival_location.name}"
-
-
-class TripLine(models.Model):
-    trip = models.ForeignKey(
-        Trip,
-        on_delete=models.CASCADE,
-        related_name="transfers"
-    )
-    route = models.ForeignKey(Route, on_delete=models.DO_NOTHING, related_name="trips")
-    origin_stop = models.ForeignKey(Stop, on_delete=models.DO_NOTHING, related_name="trips_from")
-    arrival_stop = models.ForeignKey(Stop, on_delete=models.DO_NOTHING, related_name="trips_to")
 
 
 class GuessLog(models.Model):

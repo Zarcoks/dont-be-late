@@ -4,7 +4,6 @@ from django.http import HttpResponse
 from django.shortcuts import render, redirect, get_object_or_404
 from django.utils import timezone
 from django.views import View
-
 from calendar_worker.synchroniser import synchronise_one_calendar
 from dont_be_late_management.models import Calendar, CalendarEvent, Location
 from dont_be_late_management.pages.events.forms import CalendarForm, EventEditForm, LocationForm

@@ -167,3 +167,11 @@ Liste des labels présentés :
 
 J'ai changé les règles pour ne récupérer que les cas qui pourraient nous causer du retard à savoir le brouillard, les tempêtes, la pluie intense,la neige, et les canicules (qui se calculent à travers la température).
 Pour l'instant les règles de délais dans la météo se basent sur notre expérience personnel en terme de sévérité mais pourra être affinées par des études statistiques en feature
+
+
+### Séance du 8/12/2026
+**Victor :**
+- J'ai regardé le code de mes camarades, j'ai vu que la partie dashboard n'avait pas été faite sur ce que j'avais en tete (la logique est dans le worker alors)
+qu'on devrait en mettre une partie sur la vue et le model)
+- J'ai enlevé tout le code qui nous servait plus
+- J'ai réparé le logout qui ne marchait plus. 
