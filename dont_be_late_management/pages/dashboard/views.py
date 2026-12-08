@@ -38,7 +38,7 @@ def index(request):
             weather_cause = f"Weather: {weather_log.reason}"
 
     total_delay_minutes = disruption_minutes + weather_minutes
-    total_minutes = trip_minutes + disruption_minutes + weather_minutes
+    total_minutes = trip_minutes + disruption_minutes + weather_minutes + 15 # TODO this +15 ("marge") should be edittable in settings
 
     departure_time = None
     if best_trip and event:

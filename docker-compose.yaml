@@ -38,7 +38,7 @@ services:
  celery:
    build: .
    entrypoint: [ ]
-   command: [ "celery", "-A", "core", "worker", "-B", "-l", "INFO" ]
+   command: [ "celery", "-A", "core", "worker", "-B", "-l", "INFO", "-s", "/tmp/celerybeat-schedule" ]
    user: "1000:1000"
    env_file: .env
    environment:

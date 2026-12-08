@@ -68,7 +68,7 @@ class EditCalendarView(LoginRequiredMixin, View):
 class EventEdit(LoginRequiredMixin, View):
     def get(self, request, pk):
         event = get_object_or_404(CalendarEvent, pk=pk)
-        form = EventEditForm(instance=event)
+        form = EventEditForm(instance=event, user=request.user)
         return render(request, 'dont_be_late_management/events/partials/event_form.html', {
             'event': event,
             'form': form,
@@ -76,7 +76,7 @@ class EventEdit(LoginRequiredMixin, View):
 
     def post(self, request, pk):
         event = get_object_or_404(CalendarEvent, pk=pk)
-        form = EventEditForm(request.POST, instance=event)
+        form = EventEditForm(request.POST, instance=event, user=request.user)
         if form.is_valid():
             form.save()
             return render(request, 'dont_be_late_management/events/partials/event_row.html', {

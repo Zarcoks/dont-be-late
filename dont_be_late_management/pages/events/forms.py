@@ -46,9 +46,11 @@ class EventEditForm(forms.ModelForm):
             'location': forms.Select(attrs={'class': 'form-select form-select-sm'}),
         }
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, user=None, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields['location'].queryset = Location.objects.filter(is_deleted=False)
+        self.fields['location'].required = False
+        if user is not None:
+            self.fields['location'].queryset = Location.objects.filter(is_deleted=False, user=user)
 
     def save(self, commit=True):
         instance = super().save(commit=False)

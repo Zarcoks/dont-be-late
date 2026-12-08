@@ -11,20 +11,20 @@ app = Celery('dont_be_late')
 app.config_from_object('django.conf:settings', namespace='CELERY')
 
 app.autodiscover_tasks()
-app.autodiscover_tasks(['calendar_worker', 'meteo_worker'])
+app.autodiscover_tasks(['calendar_worker', 'meteo_worker', 'trip_lookup_worker'])
 
 app.conf.timezone = 'Europe/Paris'
 app.conf.beat_schedule = {
     'sync_calendars': {
         'task': 'calendar_worker.sync_calendars',
-        'schedule': 300, # in seconds
+        'schedule': 60, # in seconds
     },
     'build_trips': {
         'task': 'trip_lookup_worker.build_trips',
-        'schedule': crontab(hour=0, minute=1),
+        'schedule': 60,
     },
     'check_tomorrow_weather': {
         'task': 'meteo_worker.check_tomorrow',
-        'schedule': crontab(hour=0, minute=1),
+        'schedule': 60,
     }, 
 }
