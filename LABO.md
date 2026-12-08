@@ -131,3 +131,39 @@ J'ai rajouté le champ duration temporairement dans le model Trip (qui sera à r
 **Deraina :**
 -cablage disruption
 -correction de meteo pour que ce soit exploitable avec l'ORM
+-Mise en place de get_weather_label() à partir des données d'api meteo https://open-meteo.com/en/docs/meteofrance-api 
+Liste des labels présentés : 
+{
+	0: "Clear sky",
+	1: "Mainly clear",
+	2: "Partly cloudy",
+	3: "Overcast",
+	45: "Fog",
+	48: "Depositing rime fog",
+	51: "Light drizzle",
+	53: "Moderate drizzle",
+	55: "Dense drizzle",
+	56: "Light freezing drizzle",
+	57: "Dense freezing drizzle",
+	61: "Slight rain",
+	63: "Moderate rain",
+	65: "Heavy rain",
+	66: "Light freezing rain",
+	67: "Heavy freezing rain",
+	71: "Slight snowfall",
+	73: "Moderate snowfall",
+	75: "Heavy snowfall",
+	77: "Snow grains",
+	80: "Slight rain showers",
+	81: "Moderate rain showers",
+	82: "Violent rain showers",
+	85: "Slight snow showers",
+	86: "Heavy snow showers",
+	95: "Thunderstorm",
+	96: "Thunderstorm with slight hail",
+	97: "Heavy thunderstorm",
+	99: "Thunderstorm with heavy hail"
+}
+
+J'ai changé les règles pour ne récupérer que les cas qui pourraient nous causer du retard à savoir le brouillard, les tempêtes, la pluie intense,la neige, et les canicules (qui se calculent à travers la température).
+Pour l'instant les règles de délais dans la météo se basent sur notre expérience personnel en terme de sévérité mais pourra être affinées par des études statistiques en feature

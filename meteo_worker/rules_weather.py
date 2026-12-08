@@ -1,53 +1,45 @@
-# This file contains the rules for the weather , for every weather this file gave us the rules as well as an estimation of the most probable time of delay (expected value : l’esperance) 
+FOG_CODES = {45, 48}
+STORM_CODES = {95, 96, 99}
+HEAVY_RAIN_MM = 2.5
+VERY_HEAVY_RAIN_MM = 10.0
+STRONG_WIND_KMH = 60
+STORM_WIND_KMH = 90
+HEATWAVE_TEMP_C = 35
+
+DELAY_BY_SEVERITY = {
+    "LOW": 5,      
+    "MEDIUM": 10,  
+    "HIGH": 25,    
+}
 
 def expected_delay(min_delay, max_delay, probability):
     # average expected delay : expected value
     return ((min_delay + max_delay) / 2) * probability
 
+#Return label + delay
 def triggered_rules(weather):
-    #list of rules that are apply, each one with a format of (name, minutes)
-    rules =[]
+    rules = []
 
-    # --- Heat ---
-    if weather["temperature"] > 30 :
-        rules.append(("Heat > 30 °C", expected_delay(3, 5, 1.0)))
-    if weather["heatwave"] :
-        rules.append(("Heatwave", expected_delay(8, 15, 0.3)))
-    if weather["temperature"] > 30 and weather["drought"] :
-        rules.append(("Heat and drought", expected_delay(10, 30, 0.05)))
+    if weather.precipitation > VERY_HEAVY_RAIN_MM:
+        rules.append(("Very heavy rain", DELAY_BY_SEVERITY["HIGH"]))
+    elif weather.precipitation > HEAVY_RAIN_MM:
+        rules.append(("Heavy rain", DELAY_BY_SEVERITY["LOW"]))
 
-    # --- Cold ---
-    if weather["temperature"] < 0 :
-        rules.append(("Frost", expected_delay(5, 10, 1.0)))
-    if weather["temperature"] < 0 and weather["humidity"] > 80 :
-        rules.append(("Frost and humidity", expected_delay(8, 12, 1.0)))
-    if weather["snow"] :
-        rules.append(("Snow", expected_delay(15, 30, 1.0)))
+    if weather.wind_gusts > STORM_WIND_KMH:
+        rules.append(("Storm gusts", DELAY_BY_SEVERITY["HIGH"]))
+    elif weather.wind_gusts > STRONG_WIND_KMH:
+        rules.append(("Strong wind", DELAY_BY_SEVERITY["LOW"]))
 
-    # --- Rain (mm/h) ---
-    if weather["rain"] > 0 and weather["rain"] <= 2.5 :
-        rules.append(("Light rain", expected_delay(2, 2, 1.0)))
-    if weather["rain"] > 2.5 and weather["rain"] <= 10 :
-        rules.append(("Heavy rain", expected_delay(6, 8, 1.0)))
-    if weather["rain"] > 10 :
-        rules.append(("Very heavy rain", expected_delay(20, 40, 1.0)))
+    if weather.snowfall > 0:
+        rules.append(("Snow", DELAY_BY_SEVERITY["HIGH"]))
 
-    #--- Wind (km/h) ---
-    if weather["wind_gusts"] > 60 and weather["wind_gusts"] <= 90 :
-        rules.append(("Wind gusts 60-90 km/h", expected_delay(5, 5, 1.0)))
-    if weather["wind_gusts"] > 90 :
-        rules.append(("Wind gusts > 90 km/h", expected_delay(20, 40, 1.0)))
+    if weather.weather_code in FOG_CODES:
+        rules.append(("Fog", DELAY_BY_SEVERITY["LOW"]))
 
-    # --- Other (i didn't have a categorie) ---
-    if weather["fog"] :
-        rules.append(("Fog", expected_delay(6, 6, 1.0)))
-    if weather["thunderstorm"] :
-        rules.append(("Thunderstorm", expected_delay(10, 10, 1.0)))
-    if weather["rain"] > 0 and weather["autumn"]:
-        rules.append(("Autumn and rain", expected_delay(4, 4, 1.0)))
-    # This is because low sun can disturbe de driver
-    if weather["low_sun"] :
-        rules.append(("Low sun", expected_delay(1, 2, 1.0)))
+    if weather.weather_code in STORM_CODES:
+        rules.append(("Thunderstorm", DELAY_BY_SEVERITY["MEDIUM"]))
+
+    if weather.temperature > HEATWAVE_TEMP_C:
+        rules.append(("Heatwave", DELAY_BY_SEVERITY["MEDIUM"]))
 
     return rules
-
