@@ -9,5 +9,4 @@ class Command(BaseCommand):
     help = "Checks the weather for tomorrow's classes."
 
     def handle(self, *args, **options):
-        checked_count = check_tomorrow()
-        print(checked_count, "event(s) checked")
+        check_tomorrow()

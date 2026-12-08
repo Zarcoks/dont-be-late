@@ -1,82 +1,70 @@
-# for each event tomorrow, weather -> compute the delay
-
-from datetime import date, timedelta
-
+from datetime import timedelta
 from django.utils import timezone
 
-from dont_be_late_management.models import CalendarEvent, GuessLog, Meteo
-from meteo_worker.weather_api import fetch_forecast, extract_weather
-from meteo_worker.weather_simulator import simulate_weather
+from dont_be_late_management.models import Calendar, GuessLog, Meteo
 from meteo_worker.delay_calculator import compute_delay
+from meteo_worker.weather_api import fetch_forecast, parse_day_forecasts
 
-
+#Meteo function 
 def check_tomorrow():
-    today = date.today()
+    today = timezone.localdate()
     tomorrow = today + timedelta(days=1)
-    all_forecasts = Meteo.objects.all()
-    checked_count = 0
-    # if past day then delay
-    for forecast in all_forecasts:
-        if forecast.day < today:
-            forecast.delete()
-    # if an event happend tomorow we keep it
-    events = []
-    for event in CalendarEvent.objects.all():
-        if event.starting_time.date() == tomorrow:
-            events.append(event)
-    for event in events:
-        if event.location == None:
-            continue
-        postal_code = event.location.postal
-        #start time of the event
-        start_hour = timezone.localtime(event.starting_time)
-        forecast = find_forecast(postal_code, tomorrow)
-        # if api down the similation back up
-        if forecast == None :
-            print("Weather API unavailable, using simulated weather")
-            weather = simulate_weather(postal_code,tomorrow.month)
-        else:
-            weather = extract_weather(forecast, start_hour)
 
-        delay, cause = compute_delay(weather)
-        if cause == "" :
-            reason = ""
-        else :
-            reason = "Weather: " + cause
+    #Delete old data
+    Meteo.objects.filter(day__lt=today).delete()
+
+    #Add weather delay in GuessLog
+    for calendar in Calendar.objects.all():
+        event = calendar.get_first_event_of(tomorrow)
+        if event is None or event.location is None or not event.location.postal:
+            continue
+
+        department = event.location.postal.strip()[:2]
+        event_hour = timezone.localtime(event.starting_time).hour
+
+        forecast = find_forecast(department, tomorrow, event_hour)
+        if forecast is None:
+            continue
+
+        delay, cause = compute_delay(forecast)
+        
         GuessLog.objects.create(
             event=event,
             guessed_delay=round(delay),
-            reason=reason,
+            reason=cause,
             guess_time=timezone.now(),
         )
-        checked_count +=1
-
-    return checked_count
        
 
-def find_forecast(postal_code, day):
-    department = postal_code[:2]
-    forecast = None
-    # did we already do the job for the city ?
-    for line in Meteo.objects.all():
-        if line.day == day and line.postal == postal_code:
-            forecast = line
-            break
-    if forecast != None:
-        return forecast.data
+#Return forecast(meteo) depending on department, day and hour
+def find_forecast(department, day, hour):
+    forecast = Meteo.objects.filter(department=department, day=day, hour=hour).first()
+    if forecast is not None:
+        return forecast
 
-    # did we already do the job for the departement ?
-    for line in Meteo.objects.all():
-            if line.day == day and line.department == department:
-                forecast = line
-                break
-    if forecast != None:
-            return forecast.data
-
-    # sinon api
-    forecast = fetch_forecast(postal_code)
-    if forecast == None:
+    raw_data = fetch_forecast(department, day)
+    if raw_data is None:
         return None
 
-    Meteo.objects.create(postal=postal_code, department=department, day=day, data=forecast)
-    return forecast
+    hourly_rows = parse_day_forecasts(raw_data)
+    if not hourly_rows:
+        return None
+
+    selected = None
+    for row in hourly_rows:
+        meteo = Meteo.objects.create(
+            department=department,
+            day=day,
+            hour=row["hour"],
+            weather_code=row["weather_code"],
+            label=row["label"],
+            temperature=row["temperature"],
+            humidity=row["humidity"],
+            precipitation=row["precipitation"],
+            snowfall=row["snowfall"],
+            wind_gusts=row["wind_gusts"],
+        )
+        if meteo.hour == hour:
+            selected = meteo
+
+    return selected

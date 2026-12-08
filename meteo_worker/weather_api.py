@@ -15,7 +15,7 @@ DEPARTMENT_COORDINATES = {
     "95": (49.04, 2.06),   # Cergy
 }
 
-#Only weather that can make cause disruptions
+#Return the label of the weather - only weather that can make cause disruptions
 def get_weather_label(weather_code, temperature=0):
     if weather_code in (45, 48):
         return "Fog"
@@ -29,7 +29,7 @@ def get_weather_label(weather_code, temperature=0):
         return "Heatwave"
     return "Normal"
 
-# hour-by-hour forecasts for 2 days (nothing if erreur)
+# REturn JSON API data 
 def fetch_forecast(department, target_day):
     position = DEPARTMENT_COORDINATES.get(department)
     if position is None:
@@ -57,7 +57,7 @@ def fetch_forecast(department, target_day):
 
     return None
 
-#Return everything for every hour of the day
+#Return a tab of weather data for every hour of the day
 def parse_day_forecasts(raw_data):
     hourly = raw_data["hourly"]
     forecasts = []
@@ -79,50 +79,4 @@ def parse_day_forecasts(raw_data):
 
     return forecasts
 
-# weather during this hour
-def extract_weather(forecast, hour):
-    hourly = forecast["hourly"]
-    hour_text = hour.strftime("%Y-%m-%dT%H:00")      # format "2026-12-08T09:00"
-
-    # position in the list of hour
-    index = hourly["time"].index(hour_text)          
-    temperature = hourly["temperature_2m"][index]
-    humidity = hourly["relative_humidity_2m"][index]
-    rain = hourly["precipitation"][index]
-    wind_gusts = hourly["wind_gusts_10m"][index]
-
-    snow = False
-    if hourly["snowfall"][index] > 0 :
-        snow = True
-    fog = False
-    if hourly["weather_code"][index] == 45 or hourly["weather_code"][index] == 48 :
-        fog = True
-    thunderstorm = False
-    if hourly["weather_code"][index] == 95 or hourly["weather_code"][index] == 96 or hourly["weather_code"][index] == 99 :
-        thunderstorm = True
-    drought = False
-    low_sun = False
-    heatwave = False
-    if temperature > 35 :
-        heatwave = True
-    autumn = False
-    if 11 >= hour.month >= 9 :
-        autumn = True
-
-    weather = {
-        "temperature" : temperature,
-        "humidity" : humidity,
-        "rain" : rain,
-        "wind_gusts" : wind_gusts,
-        "snow" : snow,
-        "fog" : fog,
-        "thunderstorm" : thunderstorm,
-        "drought" : drought,
-        "low_sun" : low_sun,
-        "heatwave" : heatwave,
-        "autumn" : autumn,
-        "month" : hour.month,
-    }
-
-    return weather
 
