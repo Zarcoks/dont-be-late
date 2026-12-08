@@ -206,6 +206,8 @@ qu'on devrait en mettre une partie sur la vue et le model)
 ### 25/11/2026 au 08/12/2026
 **Basma :**
 Je n'ai pas mis à jour le cahier de labo à chaque séance pendant cette période, j'ai oublié de le faire au fur et à mesure. Voici ce que j'ai fait :
-J'ai rédigé rules_weather.py et delay_calculator.py (__init__.py aussi, mais il est vide). J'ai commencé celui de l'API, mais j'ai réalisé que l'API n'était pas officielle, donc j'ai d'abord créé un fichier qui simule la météo, weather_simulator.py
-J'ai terminé de rédiger le checker et la tâche (weather_checker.py, tasks.py). J'ai essayé de pousser, mais ma version n'était pas à jour, donc j'ai push sur la branche meteo et Deraina a fait le merge
-Les derniers jours : travail sur les slides de la soutenance et révisions
+- J'ai rédigé rules_weather.py et delay_calculator.py (__init__.py aussi, mais il est vide)
+- J'ai commencé celui de l'API, mais j'ai réalisé que l'API n'était pas officielle, donc j'ai d'abord créé un fichier qui simule la météo, weather_simulator.py
+- J'ai terminé de rédiger le checker et la tâche (weather_checker.py, tasks.py)
+- J'ai essayé de pousser, mais ma version n'était pas à jour, donc j'ai push sur la branche meteo et Deraina a fait le merge
+- Les derniers jours : travail sur les slides de la soutenance et révisions
