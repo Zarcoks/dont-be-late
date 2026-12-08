@@ -8,8 +8,8 @@ HEATWAVE_TEMP_C = 35
 
 DELAY_BY_SEVERITY = {
     "LOW": 5,      
-    "MEDIUM": 10,  
-    "HIGH": 25,    
+    "MEDIUM": 15,  
+    "HIGH": 30,    
 }
 
 def expected_delay(min_delay, max_delay, probability):

@@ -26,23 +26,33 @@ def index(request):
             .first()
         )
 
-    departure_time = None
-    if best_trip and event:
+    trip_minutes = best_trip.transport_minutes if best_trip else 0
+    disruption_minutes = best_trip.disruption_minutes if best_trip else 0
+    weather_minutes = 0
+    weather_cause = ""
+
+    if event:
         weather_log = GuessLog.objects.filter(event=event).order_by("guess_time").last()
         if weather_log and weather_log.guessed_delay > 0:
-            best_trip.disruption_duration += weather_log.guessed_delay * 60
+            weather_minutes = weather_log.guessed_delay 
             weather_cause = f"Weather: {weather_log.reason}"
-            if best_trip.disruption_cause:
-                best_trip.disruption_cause += f" | {weather_cause}"
-            else:
-                best_trip.disruption_cause = weather_cause
-        
-        total_seconds = best_trip.transport_duration + best_trip.disruption_duration
-        departure_time = event.starting_time - timedelta(seconds=total_seconds)
+
+    total_delay_minutes = disruption_minutes + weather_minutes
+    total_minutes = trip_minutes + disruption_minutes + weather_minutes
+
+    departure_time = None
+    if best_trip and event:
+        departure_time = event.starting_time - timedelta(minutes=total_minutes)
 
     return render(request, "dont_be_late_management/index.html", {
         "best_trip": best_trip,
         "event": event,
         "departure_time": departure_time,
         "tomorrow": tomorrow,
+        "trip_minutes": trip_minutes,
+        "disruption_minutes": disruption_minutes,
+        "weather_minutes": weather_minutes,
+        "weather_cause": weather_cause,
+        "total_delay_minutes": total_delay_minutes,
+        "total_minutes": total_minutes,
     })
