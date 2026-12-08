@@ -19,7 +19,7 @@ load_dotenv(BASE_DIR / ".env")
 
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "django-insecure-nqlop%_&%c*o*48subm2#9v+k0xd1#_qu96lfcv)olvuzy-v3t")
 
-DEBUG = os.environ.get("DEBUG", "True")
+DEBUG = os.environ.get("DEBUG", "False").strip().lower() == "true"
 
 ALLOWED_HOSTS = os.environ.get("DJANGO_ALLOWED_HOSTS", "").split(",")
 

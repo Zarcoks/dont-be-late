@@ -26,6 +26,7 @@ services:
    environment:
      DATABASE_HOST: db
      REDIS_URL: redis://redis:6379/0
+     DEBUG: False
    env_file:
      - .env
    volumes:
