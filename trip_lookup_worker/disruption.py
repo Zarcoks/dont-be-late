@@ -112,7 +112,7 @@ class IdfmError(Exception):
 def fetch_disruptions():
     
     api_key = os.getenv("IDFM_API_KEY")
-    base_url =    base_url = (os.getenv("IDFM_DISRUPTIONS_BASE_URL") or os.getenv("IDFM_BASE_URL") or "").rstrip("/")
+    base_url = (os.getenv("IDFM_DISRUPTIONS_BASE_URL") or os.getenv("IDFM_BASE_URL") or "").rstrip("/")
     url = base_url + DISRUPTIONS_PATH
     
     response = requests.get(
