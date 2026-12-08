@@ -23,8 +23,8 @@ app.conf.beat_schedule = {
         'task': 'trip_lookup_worker.build_trips',
         'schedule': crontab(hour=20, minute=0),
     },
-    # 'check_tomorrow_weather': {
-    #     'task': 'meteo_worker.check_tomorrow',
-    #     'schedule': crontab(hour=20, minute=0),
-    # }, # TODO waiting to be functionnal
+    'check_tomorrow_weather': {
+        'task': 'meteo_worker.check_tomorrow',
+        'schedule': crontab(hour=20, minute=0),
+    }, 
 }
