@@ -7,8 +7,8 @@ STORM_WIND_KMH = 90
 HEATWAVE_TEMP_C = 35
 
 DELAY_BY_SEVERITY = {
-    "LOW": 5,      
-    "MEDIUM": 15,  
+    "LOW": 10,      
+    "MEDIUM": 20,  
     "HIGH": 30,    
 }
 
