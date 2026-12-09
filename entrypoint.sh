@@ -28,6 +28,11 @@ echo "PostgreSQL is ready!"
 echo "Running database migrations..."
 python manage.py migrate --noinput
 
+DJANGO_SUPERUSER_USERNAME=admin \
+DJANGO_SUPERUSER_EMAIL=admin@example.com \
+DJANGO_SUPERUSER_PASSWORD=projetinfo1A \
+python manage.py createsuperuser --noinput || true
+
 echo "Collecting static files..."
 python manage.py collectstatic --noinput
 
